@@ -67,7 +67,7 @@ SKIP_CK_BUILD = os.getenv("FLASH_ATTENTION_SKIP_CK_BUILD", "TRUE") == "TRUE" if 
 
 @functools.lru_cache(maxsize=None)
 def cuda_archs() -> str:
-    return os.getenv("FLASH_ATTN_CUDA_ARCHS", "80;90;100;120").split(";")
+    return os.getenv("FLASH_ATTN_CUDA_ARCHS", "80;86;89;90;100;120").split(";")
 
 
 def get_platform():
@@ -180,6 +180,12 @@ if not SKIP_CUDA_BUILD and not IS_ROCM:
         cc_flag.append("-gencode")
         cc_flag.append("arch=compute_80,code=sm_80")
     if CUDA_HOME is not None:
+        if bare_metal_version >= Version("11.1") and "86" in cuda_archs():
+            cc_flag.append("-gencode")
+            cc_flag.append("arch=compute_86,code=sm_86")
+        if bare_metal_version >= Version("11.8") and "89" in cuda_archs():
+            cc_flag.append("-gencode")
+            cc_flag.append("arch=compute_89,code=sm_89")
         if bare_metal_version >= Version("11.8") and "90" in cuda_archs():
             cc_flag.append("-gencode")
             cc_flag.append("arch=compute_90,code=sm_90")
